@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import io.github.palexdev.materialfx.controls.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<AnchorPane onMouseClicked="#onCloseButtonClick" prefHeight="860.0" prefWidth="510.0" styleClass="addListingRoot" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.auctionmanagementsystem.controller.AddListingController">
+
+    <children>
+
+        <Label alignment="CENTER" layoutX="22.0" layoutY="37.0" prefHeight="35.0" prefWidth="535.0" styleClass="addListingTitle" text="Add Listing">
+            <font><Font name="Berlin Sans FB" size="31.0" /></font>
+        </Label>
+
+        <MFXTextField fx:id="name" floatMode="BORDER" floatingText="  Title  " layoutX="101.0" layoutY="143.0" prefHeight="52.0" prefWidth="354.0" styleClass="fields" />
+
+        <MFXComboBox fx:id="category" floatMode="BORDER" floatingText="  Category  " layoutX="101.0" layoutY="221.0" prefHeight="52.0" prefWidth="354.0" styleClass="fields" />
+
+        <MFXTextField fx:id="startingprice" floatMode="BORDER" floatingText="  Starting Price  " layoutX="101.0" layoutY="305.0" prefHeight="52.0" prefWidth="354.0" styleClass="fields" />
+
+        <Label layoutX="101.0" layoutY="383.0" style="-fx-text-fill: rgba(168,164,156,0.8);                       -fx-font-size: 12px; -fx-font-weight: bold;" text="Thời gian kết thúc" />
+
+        <HBox layoutX="101.0" layoutY="405.0" spacing="16">
+            <RadioButton fx:id="radioMinutes" selected="true" style="-fx-text-fill: #F2F0EC; -fx-font-size: 13px;" text="Phút" />
+            <RadioButton fx:id="radioHours" style="-fx-text-fill: #F2F0EC; -fx-font-size: 13px;" text="Giờ" />
+            <RadioButton fx:id="radioDays" style="-fx-text-fill: #F2F0EC; -fx-font-size: 13px;" text="Ngày" />
+        </HBox>
+
+        <MFXTextField fx:id="durationField" floatMode="BORDER" floatingText="  Nhập thời lượng  " layoutX="101.0" layoutY="440.0" prefHeight="52.0" prefWidth="220.0" styleClass="fields" />
+
+        <Label fx:id="durationHint" layoutX="330.0" layoutY="455.0" style="-fx-text-fill: rgba(168,164,156,0.55); -fx-font-size: 12px;" text="≥ 10 phút" />
+
+        <Label fx:id="endTimePreview" layoutX="101.0" layoutY="500.0" prefWidth="354.0" style="-fx-text-fill: #F0C060; -fx-font-size: 12px;" text="" />
+
+        <MFXTextField fx:id="description" alignment="TOP_LEFT" floatMode="BORDER" floatingText="  Description  " layoutX="101.0" layoutY="530.0" prefHeight="87.0" prefWidth="354.0" styleClass="fields" />
+
+        <MFXButton fx:id="chooseImageButton" layoutX="357.0" layoutY="672.0" styleClass="goldButton" text="Choose Image" />
+
+        <Label fx:id="imageLabel" layoutX="101.0" layoutY="671.0" prefHeight="26.0" prefWidth="196.0" styleClass="addListingFileLabel" text="File Upload Label" />
+
+        <MFXButton fx:id="addButton" layoutX="220.0" layoutY="750.0" prefHeight="35.0" prefWidth="102.0" styleClass="goldButton" text="Add" />
+
+        <Label fx:id="validationLabel" layoutX="101.0" layoutY="636.0" prefHeight="18.0" prefWidth="348.0" styleClass="errorLabel" text="" />
+
+        <!-- ✅ Thêm onMouseClicked để nút X hoạt động -->
+        <ImageView fx:id="closeButton" fitHeight="26.0" fitWidth="31.0" layoutX="477.0" layoutY="42.0" onMouseClicked="#onCloseButtonClick" pickOnBounds="true">
+            <image><Image url="@../../images/Icons/cross-circle.png" /></image>
+        </ImageView>
+
+    </children>
+</AnchorPane>

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import io.github.palexdev.materialfx.controls.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane
+        prefHeight="900.0"
+        prefWidth="1300.0"
+        styleClass="root"
+        xmlns="http://javafx.com/javafx/17.0.12"
+        xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="com.example.auctionmanagementsystem.controller.AuctionListController">
+
+    <top>
+        <HBox styleClass="titlePane" alignment="CENTER_LEFT"
+              prefHeight="68.0" spacing="14.0">
+            <padding><Insets top="0" right="28" bottom="0" left="28"/></padding>
+            <Label text="Auction House" styleClass="titleLabel">
+                <font><Font name="Georgia" size="22.0"/></font>
+            </Label>
+            <Region HBox.hgrow="ALWAYS"/>
+            <MFXButton fx:id="themeButton"
+                       styleClass="outlineButton"
+                       text="Light"
+                       prefWidth="72.0" prefHeight="36.0"/>
+            <Label text="Logged in as" styleClass="loggedInText"/>
+            <Label fx:id="usernameLabel" text="---" styleClass="usernameLabel"/>
+            <MFXButton fx:id="logoutButton"
+                       styleClass="outlineButton"
+                       text="Log Out"
+                       onAction="#onLogOutButtonClick"
+                       prefWidth="100.0" prefHeight="36.0"/>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox styleClass="menuPane" prefWidth="240.0">
+            <padding><Insets top="28" right="0" bottom="28" left="0"/></padding>
+
+            <Label text="MENU" styleClass="menuSectionLabel">
+                <VBox.margin><Insets left="24" bottom="6"/></VBox.margin>
+            </Label>
+
+            <HBox fx:id="homeButton" styleClass="menuItems"
+                  alignment="CENTER_LEFT" prefHeight="46.0" spacing="14.0">
+                <padding><Insets left="24" right="20"/></padding>
+                <ImageView fitHeight="20.0" fitWidth="20.0"
+                           pickOnBounds="true" preserveRatio="true">
+                    <image><Image url="@../images/Icons/home.png"/></image>
+                </ImageView>
+                <Label text="Home" textFill="WHITE"><font><Font size="14.0"/></font></Label>
+            </HBox>
+
+            <HBox fx:id="activeListingButton" styleClass="menuItems menuItemActive"
+                  alignment="CENTER_LEFT" prefHeight="46.0" spacing="14.0">
+                <padding><Insets left="24" right="20"/></padding>
+                <ImageView fitHeight="20.0" fitWidth="20.0"
+                           pickOnBounds="true" preserveRatio="true">
+                    <image><Image url="@../images/Icons/checked.png"/></image>
+                </ImageView>
+                <Label text="Active Listings" textFill="WHITE"><font><Font size="14.0"/></font></Label>
+            </HBox>
+
+            <HBox fx:id="trendingButton" styleClass="menuItems"
+                  alignment="CENTER_LEFT" prefHeight="46.0" spacing="14.0">
+                <padding><Insets left="24" right="20"/></padding>
+                <ImageView fitHeight="20.0" fitWidth="20.0"
+                           pickOnBounds="true" preserveRatio="true">
+                    <image><Image url="@../images/Icons/trending.png"/></image>
+                </ImageView>
+                <Label text="Trendings" textFill="WHITE"><font><Font size="14.0"/></font></Label>
+            </HBox>
+
+            <Separator styleClass="menuSeparator">
+                <VBox.margin><Insets top="12" bottom="12" left="20" right="20"/></VBox.margin>
+            </Separator>
+
+            <Label text="ACCOUNT" styleClass="menuSectionLabel">
+                <VBox.margin><Insets left="24" bottom="6"/></VBox.margin>
+            </Label>
+
+            <HBox fx:id="yourListingButton" styleClass="menuItems"
+                  alignment="CENTER_LEFT" prefHeight="46.0" spacing="14.0">
+                <padding><Insets left="24" right="20"/></padding>
+                <ImageView fitHeight="20.0" fitWidth="20.0"
+                           pickOnBounds="true" preserveRatio="true">
+                    <image><Image url="@../images/Icons/dollar-symbol.png"/></image>
+                </ImageView>
+                <Label text="Your Listings" textFill="WHITE"><font><Font size="14.0"/></font></Label>
+            </HBox>
+
+            <HBox fx:id="watchListButton" styleClass="menuItems"
+                  alignment="CENTER_LEFT" prefHeight="46.0" spacing="14.0">
+                <padding><Insets left="24" right="20"/></padding>
+                <ImageView fitHeight="20.0" fitWidth="20.0"
+                           pickOnBounds="true" preserveRatio="true">
+                    <image><Image url="@../images/Icons/bookmark.png"/></image>
+                </ImageView>
+                <Label text="Watchlist" textFill="WHITE"><font><Font size="14.0"/></font></Label>
+            </HBox>
+
+            <HBox fx:id="profileButton" styleClass="menuItems"
+                  alignment="CENTER_LEFT" prefHeight="46.0" spacing="14.0">
+                <padding><Insets left="24" right="20"/></padding>
+                <ImageView fitHeight="20.0" fitWidth="20.0"
+                           pickOnBounds="true" preserveRatio="true">
+                    <image><Image url="@../images/Icons/avatar.png"/></image>
+                </ImageView>
+                <Label text="Profile" textFill="WHITE"><font><Font size="14.0"/></font></Label>
+            </HBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Separator styleClass="menuSeparator">
+                <VBox.margin><Insets bottom="16" left="20" right="20"/></VBox.margin>
+            </Separator>
+
+            <MFXButton fx:id="sellButton"
+                       styleClass="goldButton"
+                       text="Sell Item"
+                       onAction="#onSellButtonClick"
+                       prefWidth="180.0" prefHeight="44.0"
+                       visible="false" managed="false">
+                <VBox.margin><Insets left="30" right="30"/></VBox.margin>
+            </MFXButton>
+
+            <MFXButton fx:id="adminButton"
+                       styleClass="outlineButton"
+                       text="Admin Panel"
+                       onAction="#onAdminButtonClick"
+                       prefWidth="180.0" prefHeight="40.0"
+                       visible="false" managed="false">
+                <VBox.margin><Insets left="30" right="30" top="8"/></VBox.margin>
+            </MFXButton>
+
+        </VBox>
+    </left>
+
+    <center>
+        <VBox>
+            <HBox fx:id="secondaryBar" styleClass="secondaryBar"
+                  alignment="CENTER_LEFT" prefHeight="56.0" spacing="6.0">
+                <padding><Insets top="0" right="20" bottom="0" left="20"/></padding>
+
+                <!-- ✅ Khớp với ItemFactory.CATEGORIES -->
+                <Label fx:id="allCat"         alignment="CENTER" prefHeight="34.0" text="All"         styleClass="categories catSelected"/>
+                <Label fx:id="jewelryCat"     alignment="CENTER" prefHeight="34.0" text="Jewelry"     styleClass="categories"/>
+                <Label fx:id="watchesCat"     alignment="CENTER" prefHeight="34.0" text="Watches"     styleClass="categories"/>
+                <Label fx:id="bagsCat"        alignment="CENTER" prefHeight="34.0" text="Bags"        styleClass="categories"/>
+                <Label fx:id="fineArtCat"     alignment="CENTER" prefHeight="34.0" text="Fine Art"    styleClass="categories"/>
+                <Label fx:id="carsCat"        alignment="CENTER" prefHeight="34.0" text="Cars"        styleClass="categories"/>
+                <Label fx:id="electronicsCat" alignment="CENTER" prefHeight="34.0" text="Electronics" styleClass="categories"/>
+                <Label fx:id="othersCat"      alignment="CENTER" prefHeight="34.0" text="Others"      styleClass="categories"/>
+
+                <Region HBox.hgrow="ALWAYS"/>
+                <MFXButton fx:id="sortButton"
+                           styleClass="outlineButton"
+                           text="Sort By"
+                           onAction="#onSortByButtonClick"
+                           prefWidth="100.0" prefHeight="36.0"/>
+            </HBox>
+
+            <MFXScrollPane fx:id="scrollPane"
+                           styleClass="backPane"
+                           fitToWidth="true"
+                           VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </center>
+
+</BorderPane>

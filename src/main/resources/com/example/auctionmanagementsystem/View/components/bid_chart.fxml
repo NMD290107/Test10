@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox
+        prefWidth="600.0"
+        prefHeight="340.0"
+        style="-fx-background-color: #0D1018; -fx-padding: 16px;"
+        xmlns="http://javafx.com/javafx/17.0.12"
+        xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="com.example.auctionmanagementsystem.controller.BidChartController">
+
+    <LineChart fx:id="bidChart"
+               VBox.vgrow="ALWAYS"
+               style="-fx-background-color: transparent;
+                      -fx-plot-background-color: rgba(255,255,255,0.03);
+                      -fx-text-fill: #F2F0EC;">
+        <xAxis>
+            <NumberAxis fx:id="xAxis" label="Bid #"
+                        style="-fx-tick-label-fill: rgba(168,164,156,0.7);"/>
+        </xAxis>
+        <yAxis>
+            <NumberAxis fx:id="yAxis" label="Price (USD)"
+                        style="-fx-tick-label-fill: rgba(168,164,156,0.7);"/>
+        </yAxis>
+    </LineChart>
+
+</VBox>

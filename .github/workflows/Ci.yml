@@ -1,0 +1,58 @@
+name: CI/CD — Auction Management System
+
+on:
+  push:
+    branches: [ main, master, feature/* ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    name: Build & Run JUnit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout source code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Set up JDK 17
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      # 3. Compile project
+      - name: Compile
+        run: mvn compile --batch-mode
+
+      # 4. Run JUnit 5 tests (headless — no JavaFX display needed)
+      - name: Run tests
+        run: |
+          mvn test --batch-mode \
+            -Djava.awt.headless=true \
+            -Dtestfx.robot=glass \
+            -Dtestfx.headless=true \
+            -Dprism.order=sw \
+            -Dprism.text=t2k
+
+      # 5. Upload test results
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: target/surefire-reports/
+
+      # 6. Build package (skip tests — already run above)
+      - name: Package
+        run: mvn package -DskipTests --batch-mode
+
+      # 7. Upload JAR artifact
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: auction-management-system
+          path: target/*.jar
