@@ -201,6 +201,8 @@ public class ForgotPassController {
     // Close
     // ---------------------------------------------------------------------------
 
+    @FXML private void handleClose() { closePopup(); }
+
     private void closePopup() {
         if (closeButton != null && closeButton.getScene() != null) {
             ((Stage) closeButton.getScene().getWindow()).close();

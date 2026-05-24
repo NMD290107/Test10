@@ -77,6 +77,10 @@ public class SignupController {
     @FXML private void onRoleToggle() {}
     @FXML private void onTermsClick(MouseEvent event) {}
 
+    // FXML backward-compatibility aliases
+    @FXML private void onLoginButtonClick()  { goToLogin(); }
+    @FXML private void onSignupButtonClick() { handleSignup(); }
+
     private void goToLogin() {
         NavigationUtil.goTo(loginButton, NavigationUtil.LOGIN);
     }

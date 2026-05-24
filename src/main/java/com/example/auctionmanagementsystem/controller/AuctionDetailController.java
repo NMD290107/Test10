@@ -4,7 +4,7 @@ import com.example.auctionmanagementsystem.dao.AuctionDAO;
 import com.example.auctionmanagementsystem.dao.BidDAO;
 import com.example.auctionmanagementsystem.dao.BidDAO.BidResult;
 import com.example.auctionmanagementsystem.dao.CommentDAO;
-import com.example.auctionmanagementsystem.dao.UserDAO;
+import com.example.auctionmanagementsystem.dao.CommentDAO.CommentItem;
 import com.example.auctionmanagementsystem.dao.WatchlistDAO;
 import com.example.auctionmanagementsystem.observer.AuctionNotifier;
 import com.example.auctionmanagementsystem.observer.Observer;
@@ -15,7 +15,7 @@ import io.github.palexdev.materialfx.controls.MFXScrollPane;
 import io.github.palexdev.materialfx.controls.MFXTextField;
 import java.io.File;
 import java.io.IOException;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import javafx.animation.PauseTransition;
@@ -40,10 +40,6 @@ import javafx.util.Duration;
  */
 public class AuctionDetailController {
 
-    // ---------------------------------------------------------------------------
-    // FXML fields
-    // ---------------------------------------------------------------------------
-
     @FXML private ImageView     image;
     @FXML private Label         titleLabel;
     @FXML private Label         priceLabel;
@@ -58,25 +54,21 @@ public class AuctionDetailController {
     @FXML private Label         descriptionLabel;
     @FXML private Label         winnerLabel;
     @FXML private Label         bidValidationLabel;
-
     @FXML private MFXTextField  bidField;
     @FXML private MFXButton     placeBidButton;
     @FXML private MFXButton     endnowButton;
     @FXML private MFXButton     watchlistButton;
-
     @FXML private MFXTextField  commentField;
     @FXML private MFXButton     commentPostButton;
     @FXML private MFXScrollPane commentsPane;
     @FXML private MFXScrollPane bidHistoryPane;
     @FXML private ImageView     closeButton;
+    @FXML private VBox          bidChartContainer;
 
-    // ---------------------------------------------------------------------------
-    // State
-    // ---------------------------------------------------------------------------
-
-    private int                   currentAuctionId;
+    private int                    currentAuctionId;
     private AuctionDAO.AuctionItem currentAuction;
     private Observer               realtimeObserver;
+    private BidChartController     bidChartController;
 
     // ---------------------------------------------------------------------------
     // Lifecycle
@@ -102,14 +94,11 @@ public class AuctionDetailController {
 
     public void loadAuction(int auctionId) {
         this.currentAuctionId = auctionId;
-
         Task<AuctionDAO.AuctionItem> task = new Task<>() {
-            @Override
-            protected AuctionDAO.AuctionItem call() {
+            @Override protected AuctionDAO.AuctionItem call() {
                 return AuctionDAO.getById(auctionId);
             }
         };
-
         task.setOnSucceeded(e -> {
             currentAuction = task.getValue();
             Platform.runLater(() -> {
@@ -117,18 +106,17 @@ public class AuctionDetailController {
                     renderAuction(currentAuction);
                     loadComments();
                     loadBidHistory();
+                    loadBidChart();
                     updateWatchlistButton();
                 } else {
                     setText(titleLabel, "Không tìm thấy auction.");
                 }
             });
         });
-
         task.setOnFailed(e -> {
             if (task.getException() != null) task.getException().printStackTrace();
             Platform.runLater(() -> setText(titleLabel, "Lỗi tải dữ liệu."));
         });
-
         Thread t = new Thread(task);
         t.setDaemon(true);
         t.start();
@@ -150,7 +138,6 @@ public class AuctionDetailController {
         setText(userLabel,        a.sellerName  != null ? a.sellerName  : "---");
         setText(descriptionLabel, a.description != null && !a.description.isEmpty()
                 ? a.description : "No description.");
-
         loadImage(a.imagePath);
 
         if (endnowButton != null) {
@@ -174,38 +161,28 @@ public class AuctionDetailController {
         if (countdownLabel != null) { countdownLabel.setText("⏰ Đã kết thúc"); countdownLabel.setStyle("-fx-text-fill: #FF6B6B;"); }
     }
 
-    /**
-     * Hiển thị banner kết quả cho người đặt giá NGAY KHI auction kết thúc
-     * hoặc khi reload lại auction đã kết thúc.
-     */
     private void renderResultBanner(AuctionDAO.AuctionItem a) {
         if (winnerLabel == null) return;
         int userId = SessionManager.getInstance().getUserId();
-
-        String text;
-        String style;
+        String text; String style;
 
         if (a.highestBidderId == null) {
-            // Không có ai bid
             text  = "Auction đã kết thúc — Không có lượt đặt giá nào.";
             style = "-fx-text-fill: rgba(168,164,156,0.7); -fx-font-size: 14px;"
                     + "-fx-background-color: rgba(255,255,255,0.04);"
                     + "-fx-background-radius: 8px; -fx-padding: 12px 16px;";
         } else if (a.highestBidderId == userId) {
-            // ✅ User này THẮNG — hiện ngay sau khi đặt giá thành công
             text  = "🏆  Chúc mừng! Bạn đã thắng với giá " + String.format("%,.2f USD", a.price);
             style = "-fx-text-fill: #0D1018; -fx-font-size: 15px; -fx-font-weight: bold;"
                     + "-fx-font-family: Georgia;"
                     + "-fx-background-color: linear-gradient(to right, #D4A83A, #F0C060);"
                     + "-fx-background-radius: 10px; -fx-padding: 14px 20px;";
         } else if (userId == a.sellerId) {
-            // ✅ User là người BÁN — hiện thông báo đã nhận tiền
-            text  = "✅  Sản phẩm của bạn đã được bán thành công! Tiền đã được cộng vào ví.";
+            text  = "✅  Sản phẩm đã bán thành công! Tiền đã được cộng vào ví.";
             style = "-fx-text-fill: #3DBA7F; -fx-font-size: 14px; -fx-font-weight: bold;"
                     + "-fx-background-color: rgba(61,186,127,0.10);"
                     + "-fx-background-radius: 8px; -fx-padding: 12px 16px;";
         } else {
-            // ✅ User đã bid nhưng THUA
             text  = "😔  Rất tiếc! Bạn đã không thắng auction này.";
             style = "-fx-text-fill: #FF6B6B; -fx-font-size: 14px; -fx-font-weight: bold;"
                     + "-fx-background-color: rgba(255,107,107,0.10);"
@@ -220,29 +197,27 @@ public class AuctionDetailController {
     }
 
     // ---------------------------------------------------------------------------
-    // Real-time
+    // Realtime
     // ---------------------------------------------------------------------------
 
     private void startRealtimeWatch(AuctionDAO.AuctionItem a) {
         try {
-            LocalDateTime endDateTime = LocalDateTime.parse(a.endDate + "T23:59:59");
-            long epochSec = endDateTime.atZone(ZoneId.systemDefault()).toEpochSecond();
+            LocalDate endDate = LocalDate.parse(a.endDate);
+            long epochSec = endDate.atTime(23, 59, 59)
+                    .atZone(ZoneId.systemDefault()).toEpochSecond();
             AuctionRealtimeService.getInstance().watchAuction(a.id, a.price, a.bids, epochSec);
         } catch (Exception e) {
             System.err.println("[Detail] Cannot parse endDate: " + a.endDate);
         }
 
-        if (realtimeObserver != null) {
-            AuctionNotifier.getInstance().removeObserver(realtimeObserver);
-        }
+        if (realtimeObserver != null) AuctionNotifier.getInstance().removeObserver(realtimeObserver);
 
         realtimeObserver = message -> {
             if (message == null) return;
             String[] parts = message.split("\\|");
             if (parts.length < 2) return;
             int targetId;
-            try { targetId = Integer.parseInt(parts[1]); }
-            catch (NumberFormatException e) { return; }
+            try { targetId = Integer.parseInt(parts[1]); } catch (Exception ex) { return; }
             if (targetId != currentAuctionId) return;
             Platform.runLater(() -> handleRealtimeMessage(parts));
         };
@@ -278,7 +253,6 @@ public class AuctionDetailController {
                 else                    countdownLabel.setStyle("-fx-text-fill: rgba(168,164,156,0.7);");
             }
             case "AUCTION_END" -> {
-                // ✅ Khi auction kết thúc realtime — reload và hiện banner ngay
                 hideBidForm();
                 loadAuction(currentAuctionId);
             }
@@ -298,7 +272,7 @@ public class AuctionDetailController {
     }
 
     // ---------------------------------------------------------------------------
-    // Place bid
+    // Place bid — ✅ dùng BiddingService, không phải AuctionDAO
     // ---------------------------------------------------------------------------
 
     private void handlePlaceBid() {
@@ -319,8 +293,7 @@ public class AuctionDetailController {
         }
 
         setBidButtonState(false, "Đang đặt...");
-
-        int    userId      = SessionManager.getInstance().getUserId();
+        int userId = SessionManager.getInstance().getUserId();
         double finalAmount = amount;
 
         Task<BidResult> task = new Task<>() {
@@ -330,13 +303,11 @@ public class AuctionDetailController {
         };
 
         task.setOnSucceeded(e -> Platform.runLater(() -> {
-            BidResult result = task.getValue();
-            switch (result) {
+            switch (task.getValue()) {
                 case SUCCESS -> {
                     setStatus(String.format("✅ Đặt giá %,.2f USD thành công!", finalAmount), false);
                     if (bidField != null) bidField.setText("");
                     loadBidHistory();
-                    // Notify observers + reload giá
                     Task<AuctionDAO.AuctionItem> reload = new Task<>() {
                         @Override protected AuctionDAO.AuctionItem call() {
                             return AuctionDAO.getById(currentAuctionId);
@@ -353,8 +324,7 @@ public class AuctionDetailController {
                                     currentAuction.bids  = updated.bids;
                                     currentAuction.highestBidderId = updated.highestBidderId;
                                 }
-                                AuctionNotifier.getInstance().notifyBid(
-                                        currentAuctionId, updated.price, updated.bids);
+                                AuctionNotifier.getInstance().notifyBid(currentAuctionId, updated.price, updated.bids);
                             });
                         }
                     });
@@ -390,7 +360,6 @@ public class AuctionDetailController {
         task.setOnSucceeded(e -> Platform.runLater(() -> {
             if (Boolean.TRUE.equals(task.getValue())) {
                 AuctionNotifier.getInstance().notifyEnd(currentAuctionId);
-                // ✅ Reload để hiện banner kết quả ngay cho seller
                 loadAuction(currentAuctionId);
             } else {
                 if (endnowButton != null) endnowButton.setDisable(false);
@@ -401,7 +370,7 @@ public class AuctionDetailController {
     }
 
     // ---------------------------------------------------------------------------
-    // Watchlist
+    // Watchlist — ✅ dùng WatchlistDAO
     // ---------------------------------------------------------------------------
 
     private void handleToggleWatchlist() {
@@ -437,7 +406,7 @@ public class AuctionDetailController {
     }
 
     // ---------------------------------------------------------------------------
-    // Comments
+    // Comments — ✅ dùng CommentDAO
     // ---------------------------------------------------------------------------
 
     private void handlePostComment() {
@@ -457,20 +426,20 @@ public class AuctionDetailController {
     }
 
     private void loadComments() {
-        Task<List<CommentDAO.CommentItem>> task = new Task<>() {
-            @Override protected List<CommentDAO.CommentItem> call() {
+        Task<List<CommentItem>> task = new Task<>() {
+            @Override protected List<CommentItem> call() {
                 return CommentDAO.getComments(currentAuctionId);
             }
         };
         task.setOnSucceeded(e -> Platform.runLater(() -> {
-            List<CommentDAO.CommentItem> comments = task.getValue();
+            List<CommentItem> comments = task.getValue();
             VBox box = new VBox(8);
             if (comments.isEmpty()) {
                 Label empty = new Label("Chưa có comment nào.");
                 empty.setStyle("-fx-text-fill: rgba(168,164,156,0.5); -fx-font-size: 13px;");
                 box.getChildren().add(empty);
             } else {
-                for (CommentDAO.CommentItem c : comments) {
+                for (CommentItem c : comments) {
                     try {
                         FXMLLoader loader = new FXMLLoader(
                                 NavigationUtil.class.getResource("../" + NavigationUtil.COMMENT));
@@ -487,7 +456,7 @@ public class AuctionDetailController {
     }
 
     // ---------------------------------------------------------------------------
-    // Bid history
+    // Bid history — ✅ dùng BidDAO
     // ---------------------------------------------------------------------------
 
     private void loadBidHistory() {
@@ -526,12 +495,31 @@ public class AuctionDetailController {
     }
 
     // ---------------------------------------------------------------------------
+    // Bid chart
+    // ---------------------------------------------------------------------------
+
+    private void loadBidChart() {
+        if (bidChartContainer == null) return;
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    NavigationUtil.class.getResource("../View/components/bid_chart.fxml"));
+            Node chartNode = loader.load();
+            bidChartController = loader.getController();
+            bidChartController.loadChart(currentAuctionId);
+            bidChartContainer.getChildren().setAll(chartNode);
+        } catch (IOException e) {
+            System.err.println("[Detail] Cannot load bid chart: " + e.getMessage());
+        }
+    }
+
+    // ---------------------------------------------------------------------------
     // Close
     // ---------------------------------------------------------------------------
 
     @FXML
     private void handleClose(MouseEvent event) {
-        if (realtimeObserver != null) AuctionNotifier.getInstance().removeObserver(realtimeObserver);
+        if (realtimeObserver  != null) AuctionNotifier.getInstance().removeObserver(realtimeObserver);
+        if (bidChartController != null) bidChartController.cleanup();
         AuctionRealtimeService.getInstance().stopCommentPolling();
         if (closeButton != null && closeButton.getScene() != null) {
             ((Stage) closeButton.getScene().getWindow()).close();

@@ -182,7 +182,8 @@
                                           prefHeight="52.0" maxWidth="Infinity"/>
 
                         <Region prefHeight="10.0"/>
-                        <Label fx:id="label" styleClass="errorLabel"
+                        <!-- ✅ Đổi fx:id từ 'label' thành 'statusLabel' -->
+                        <Label fx:id="statusLabel" styleClass="errorLabel"
                                text="" wrapText="true" maxWidth="Infinity"/>
                         <Region prefHeight="36.0"/>
 
